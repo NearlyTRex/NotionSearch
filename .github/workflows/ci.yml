@@ -35,7 +35,7 @@ jobs:
         # The oldest version pyproject.toml allows, and the one the container
         # ships. Testing only the floor would leave the code that actually runs
         # untested.
-        python: ["3.12", "3.14"]
+        python: ["3.12", "3.15"]
     with:
       python-version: ${{ matrix.python }}
       # Starts Meilisearch at the version docker-compose.yml ships, exports its
