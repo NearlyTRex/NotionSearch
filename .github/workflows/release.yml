@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: read
     with:
-      python-version: "3.14"
+      python-version: "3.15"
       commands: .github/scripts/with-meilisearch.sh python -m pytest tests/integration -q
       test-command: pytest -q tests/unit tests/tools
 

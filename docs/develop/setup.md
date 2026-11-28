@@ -21,7 +21,7 @@ the transitive ones, and is what the container installs with `--require-hashes`.
 After editing `requirements.in`, regenerate it for the container's Python:
 
 ```bash
-docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w python:3.14-alpine \
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w python:3.15-alpine \
   sh -c 'pip install -q --user pip-tools && ~/.local/bin/pip-compile --generate-hashes \
          --allow-unsafe --strip-extras -o requirements.txt requirements.in'
 ```

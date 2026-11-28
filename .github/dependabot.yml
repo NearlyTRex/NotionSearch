@@ -38,7 +38,7 @@ updates:
     commit-message:
       prefix: "deps"
 
-  # The container base image (python:3.14-alpine). Base-layer CVEs are the ones
+  # The container base image (python:3.15-alpine). Base-layer CVEs are the ones
   # the image scan flags, and a rebuild is the only thing that clears them.
   - package-ecosystem: docker
     directories: ["/docker"]

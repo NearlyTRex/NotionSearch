@@ -151,7 +151,7 @@ specific to this project is passed in as scripts from `.github/scripts/`.
 
 | Job | What it does |
 |---|---|
-| Python 3.12, Python 3.14 | ruff, the integration tier against the Meilisearch that ships, then the unit and tooling tiers under the 100% coverage gate. 3.12 is the oldest version supported; 3.14 is what the container runs |
+| Python 3.12, Python 3.15 | ruff, the integration tier against the Meilisearch that ships, then the unit and tooling tiers under the 100% coverage gate. 3.12 is the oldest version supported; 3.15 is what the container runs |
 | Lint | shellcheck, Markdown (rules in `.markdownlint.yaml`) and JSON |
 | Docker stack | Builds the image and starts the stack until both services report healthy, then checks the UI is served and the app is not running as root |
 | Windows installer | Compiles the Inno Setup script and silently installs it, so a broken installer is caught here rather than at release |
