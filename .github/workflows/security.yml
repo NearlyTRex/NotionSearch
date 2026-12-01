@@ -29,7 +29,7 @@ jobs:
   # runtime dependencies.
   security:
     name: Security
-    uses: NearlyTRex/Workflows/.github/workflows/security.yml@a312ddd3b1f067963e825ffbab2cae8f82f6dcb1 # v0.2.29
+    uses: NearlyTRex/Workflows/.github/workflows/security.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
     permissions:
       contents: read
     with:
@@ -42,7 +42,7 @@ jobs:
 
   codeql:
     name: CodeQL
-    uses: NearlyTRex/Workflows/.github/workflows/codeql.yml@a312ddd3b1f067963e825ffbab2cae8f82f6dcb1 # v0.2.29
+    uses: NearlyTRex/Workflows/.github/workflows/codeql.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
     permissions:
       actions: read
       contents: read
@@ -54,7 +54,7 @@ jobs:
   dependency-review:
     name: Dependency Review
     if: github.event_name == 'pull_request'
-    uses: NearlyTRex/Workflows/.github/workflows/dependency-review.yml@a312ddd3b1f067963e825ffbab2cae8f82f6dcb1 # v0.2.29
+    uses: NearlyTRex/Workflows/.github/workflows/dependency-review.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
     permissions:
       contents: read
 
@@ -63,7 +63,7 @@ jobs:
   # .trivyignore.
   container-scan:
     name: Container Scan
-    uses: NearlyTRex/Workflows/.github/workflows/container-scan.yml@a312ddd3b1f067963e825ffbab2cae8f82f6dcb1 # v0.2.29
+    uses: NearlyTRex/Workflows/.github/workflows/container-scan.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
     permissions:
       contents: read
     with:
