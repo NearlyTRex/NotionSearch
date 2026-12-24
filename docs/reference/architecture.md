@@ -94,7 +94,7 @@ The database file is `0600` and owned by you, because the Notion key is in it.
 | `app/db.py` | SQLite schema and settings |
 | `app/main.py` | REST API and static serving |
 | `web/` | Frontend — no build step, no framework |
-| `tests/unit/` | Per-module tests mirroring `app/` |
+| `tests/unit/` | Per-module tests mirroring the repository |
 | `tests/integration/` | The real stack, over HTTP |
 | `pyproject.toml` | Project metadata, test config, dev extras |
 | `docker/` | `Dockerfile`, `docker-compose.yml`, `.env.example` |

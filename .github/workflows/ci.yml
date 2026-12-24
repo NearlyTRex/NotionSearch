@@ -26,7 +26,7 @@ concurrency:
 jobs:
   python:
     name: Python ${{ matrix.python }}
-    uses: NearlyTRex/Workflows/.github/workflows/python-ci.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/python-ci.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     strategy:
@@ -46,20 +46,23 @@ jobs:
       # Every line and branch of the app, the scripts and the repo tooling, as
       # listed under [tool.coverage] in pyproject.toml. The library's default
       # gate is 100%.
-      test-command: pytest -q tests/unit tests/tools
+      test-command: pytest -q tests/unit
 
   lint:
     name: Lint
-    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
+    with:
+      # Logic belongs in a script that can be tested
+      inline-scripts: true
 
   # The stack as users run it: builds the image, starts it with Meilisearch,
   # waits for both to report healthy, then checks the UI is served and the app
   # dropped root. Logs are printed if anything fails.
   docker:
     name: Docker stack
-    uses: NearlyTRex/Workflows/.github/workflows/compose-test.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/compose-test.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     with:
@@ -74,10 +77,21 @@ jobs:
   # release.yml builds the real one.
   installer:
     name: Windows installer
-    uses: NearlyTRex/Workflows/.github/workflows/inno-setup.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/inno-setup.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     with:
       script: packaging/windows/notionsearch.iss
       version: 0.0.0-ci
       smoke-test: .github\scripts\smoke-test-installer.ps1
+
+  # The one check to require: it fails unless every job above passed
+  passed:
+    name: CI Passed
+    needs: [python, lint, docker, installer]
+    if: always()
+    uses: NearlyTRex/Workflows/.github/workflows/checks-passed.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    permissions:
+      contents: read
+    with:
+      needs: ${{ toJSON(needs) }}

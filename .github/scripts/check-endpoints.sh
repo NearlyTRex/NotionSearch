@@ -26,7 +26,7 @@ check "/health" "health endpoint"
 check "/static/app.js" "javascript"
 check "/static/styles.css" "stylesheet"
 
-if curl -sf "${BASE}/" | grep -q "NotionSearch"; then
+if grep -q "NotionSearch" <<< "$(curl -sf "${BASE}/")"; then
     echo "  ok    index page renders"
 else
     echo "  FAIL  index page did not contain 'NotionSearch'"

@@ -3,10 +3,7 @@
 Run: .venv/bin/python -m pytest tests/ -q
 """
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import pytest
 
 from app import extract
 
@@ -23,15 +20,14 @@ def test_paragraph():
     assert extract.block_text(block) == "Book flights to Lisbon"
 
 
-def test_headings_and_lists():
-    cases = [
-        ({"type": "heading_1", "heading_1": {"rich_text": rt("Budget")}}, "Budget"),
-        ({"type": "bulleted_list_item", "bulleted_list_item": {"rich_text": rt("Milk")}}, "Milk"),
-        ({"type": "numbered_list_item", "numbered_list_item": {"rich_text": rt("First")}}, "First"),
-        ({"type": "quote", "quote": {"rich_text": rt("Onward")}}, "Onward"),
-    ]
-    for block, expected in cases:
-        assert extract.block_text(block) == expected
+@pytest.mark.parametrize("block, expected", [
+    ({"type": "heading_1", "heading_1": {"rich_text": rt("Budget")}}, "Budget"),
+    ({"type": "bulleted_list_item", "bulleted_list_item": {"rich_text": rt("Milk")}}, "Milk"),
+    ({"type": "numbered_list_item", "numbered_list_item": {"rich_text": rt("First")}}, "First"),
+    ({"type": "quote", "quote": {"rich_text": rt("Onward")}}, "Onward"),
+])
+def test_headings_and_lists(block, expected):
+    assert extract.block_text(block) == expected
 
 
 def test_todo_shows_checked_state():
@@ -80,9 +76,9 @@ def test_equation_and_child_page():
         {"type": "child_page", "child_page": {"title": "Sub page"}}) == "Sub page"
 
 
-def test_structural_blocks_are_empty():
-    for btype in ("divider", "breadcrumb", "column_list", "table_of_contents"):
-        assert extract.block_text({"type": btype, btype: {}}) == ""
+@pytest.mark.parametrize("btype", ["divider", "breadcrumb", "column_list", "table_of_contents"])
+def test_structural_blocks_are_empty(btype):
+    assert extract.block_text({"type": btype, btype: {}}) == ""
 
 
 def test_unknown_block_type_falls_back_to_rich_text():
@@ -122,29 +118,26 @@ def test_emoji_icon_only():
 
 # --- properties -----------------------------------------------------------
 
-def test_property_types_render():
-    cases = [
-        ({"type": "select", "select": {"name": "Done"}}, "Done"),
-        ({"type": "status", "status": {"name": "In progress"}}, "In progress"),
-        ({"type": "multi_select", "multi_select": [{"name": "A"}, {"name": "B"}]}, "A, B"),
-        ({"type": "checkbox", "checkbox": True}, "Yes"),
-        ({"type": "number", "number": 42}, "42"),
-        ({"type": "url", "url": "https://x.test"}, "https://x.test"),
-        ({"type": "date", "date": {"start": "2026-03-01", "end": None}}, "2026-03-01"),
-        ({"type": "people", "people": [{"name": "Sam"}]}, "Sam"),
-        ({"type": "formula", "formula": {"type": "string", "string": "calc"}}, "calc"),
-        ({"type": "unique_id", "unique_id": {"prefix": "TASK", "number": 7}}, "TASK-7"),
-    ]
-    for prop, expected in cases:
-        assert extract.property_value(prop) == expected, prop["type"]
+@pytest.mark.parametrize("prop, expected", [
+    ({"type": "select", "select": {"name": "Done"}}, "Done"),
+    ({"type": "status", "status": {"name": "In progress"}}, "In progress"),
+    ({"type": "multi_select", "multi_select": [{"name": "A"}, {"name": "B"}]}, "A, B"),
+    ({"type": "checkbox", "checkbox": True}, "Yes"),
+    ({"type": "number", "number": 42}, "42"),
+    ({"type": "url", "url": "https://x.test"}, "https://x.test"),
+    ({"type": "date", "date": {"start": "2026-03-01", "end": None}}, "2026-03-01"),
+    ({"type": "people", "people": [{"name": "Sam"}]}, "Sam"),
+    ({"type": "formula", "formula": {"type": "string", "string": "calc"}}, "calc"),
+    ({"type": "unique_id", "unique_id": {"prefix": "TASK", "number": 7}}, "TASK-7"),
+])
+def test_property_types_render(prop, expected):
+    assert extract.property_value(prop) == expected
 
 
-def test_null_properties_are_safe():
-    for prop in ({"type": "select", "select": None},
-                 {"type": "date", "date": None},
-                 {"type": "number", "number": None},
-                 {"type": "formula", "formula": None}):
-        assert extract.property_value(prop) == ""
+@pytest.mark.parametrize("kind", ["select", "date", "number", "formula"])
+def test_null_properties_are_safe(kind):
+    prop = {"type": kind, kind: None}
+    assert extract.property_value(prop) == ""
 
 
 def test_flatten_splits_filters_from_text():
