@@ -49,6 +49,8 @@ dependencies = { file = ["requirements.in"] }
 # tests/ (config discovery walks upward). One config, every invocation.
 asyncio_mode = "auto"
 testpaths = ["tests"]
+# pytest skips folders starting with a dot unless told otherwise, and tests/unit/.github is one
+norecursedirs = ["__pycache__", "node_modules", "build", "dist"]
 # The app, the helpers in tests/conftest.py, and the scripts
 pythonpath = [".", "tests", "scripts", ".github/scripts"]
 # A parametrize list that comes back empty is a collection error, not a silent skip
