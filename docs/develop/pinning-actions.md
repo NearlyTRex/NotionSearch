@@ -68,10 +68,9 @@ want that, or let Dependabot open the pull requests.
 ## Tests
 
 ```bash
-python -m pytest tests/tools -q
+python -m pytest tests/unit/.github -q
 ```
 
 The tool rewrites workflow files in place, so its parsing and rewriting are
 covered by tests — including that it leaves everything except the `uses:` line
-untouched. They live in `tests/tools/` rather than `tests/unit/`, which mirrors
-`app/`, and are held to the same 100% coverage gate.
+untouched. They are held to the same 100% coverage gate.

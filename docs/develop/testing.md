@@ -9,7 +9,8 @@
 
 | Directory | What it is |
 |---|---|
-| `tests/unit/` | Mirrors the app package — `test_notion.py` covers `app/notion.py`, and so on. Fast, no servers |
+| `tests/unit/` | Mirrors the repository — `app/test_notion.py` covers `app/notion.py`, and so on. Fast, no servers |
+| `tests/unit/meta/` | Holds the tests and the code to their layout, quality and design rules, with [pytest-testrex](https://github.com/NearlyTRex/TestRex) |
 | `tests/integration/` | The stack as shipped: real uvicorn, real Meilisearch, a stand-in Notion server, driven over HTTP |
 
 Integration tests are marked, so you can pick a tier:
@@ -75,7 +76,7 @@ them at something real, the isolation is gone.
 
 ## Writing tests
 
-New test files go in `tests/unit/` named after the module they cover. Shared
+New test files go in `tests/unit/`, at the path of the module they cover. Shared
 fixtures live in `tests/conftest.py`:
 
 | Fixture | Gives you |
@@ -109,13 +110,13 @@ CI runs (`.github/scripts/`). The sources and threshold live under
 Python version it tests:
 
 ```bash
-.github/scripts/with-meilisearch.sh .venv/bin/python -m pytest tests/unit tests/tools -q --cov
+.github/scripts/with-meilisearch.sh .venv/bin/python -m pytest tests/unit -q --cov
 ```
 
 The run page shows the coverage table, with any missing lines, in the job
 summary.
 
-It is enforced against `tests/unit` and `tests/tools` only, because the
+It is enforced against `tests/unit` only, because the
 integration tier runs the app in a **separate process** — coverage cannot see
 inside it. Integration tests prove behaviour end to end rather than contributing
 coverage.

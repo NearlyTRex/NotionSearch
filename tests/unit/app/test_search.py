@@ -249,8 +249,12 @@ class Boom(Exception):
     pass
 
 
+def no_client():
+    raise Boom("down")
+
+
 def test_healthy_is_false_when_the_engine_is_unreachable(monkeypatch):
-    monkeypatch.setattr(search, "client", lambda: (_ for _ in ()).throw(Boom("down")))
+    monkeypatch.setattr(search, "client", no_client)
     assert search.healthy() is False
 
 
@@ -289,12 +293,12 @@ def test_ensure_index_reraises_other_errors(monkeypatch):
 
 
 def test_add_documents_of_nothing_is_a_no_op(monkeypatch):
-    monkeypatch.setattr(search, "client", lambda: (_ for _ in ()).throw(Boom("must not call")))
+    monkeypatch.setattr(search, "client", no_client)
     assert search.add_documents([]) is None
 
 
 def test_delete_documents_of_nothing_is_a_no_op(monkeypatch):
-    monkeypatch.setattr(search, "client", lambda: (_ for _ in ()).throw(Boom("must not call")))
+    monkeypatch.setattr(search, "client", no_client)
     assert search.delete_documents([]) == []
 
 
@@ -353,7 +357,7 @@ def test_stats_returns_a_dict_or_empty(monkeypatch):
     monkeypatch.setattr(search, "client", FakeClient)
     assert search.stats()["numberOfDocuments"] == 7
 
-    monkeypatch.setattr(search, "client", lambda: (_ for _ in ()).throw(Boom("down")))
+    monkeypatch.setattr(search, "client", no_client)
     assert search.stats() == {}
 
 
@@ -372,7 +376,7 @@ def test_delete_documents_skips_chunks_without_a_task_id(monkeypatch):
         pass
 
     class FakeIndex:
-        def delete_documents(self, filter=None):
+        def delete_documents(self, **_filter):
             return NoTask()
 
     class FakeClient:

@@ -24,8 +24,8 @@ mapfile -t scripts < <(
         # Files whose first line is a shell shebang, whatever they are named.
         git_files | while IFS= read -r f; do
             [ -f "$f" ] || continue
-            head -c 2 -- "$f" 2>/dev/null | grep -q '^#!' || continue
-            head -n 1 -- "$f" | grep -Eq '^#!.*/(env +)?(ba|da|k|z)?sh\b' && printf '%s\n' "$f"
+            grep -q '^#!' <<< "$(head -c 2 -- "$f" 2>/dev/null | tr -d '\0')" || continue
+            grep -Eq '^#!.*/(env +)?(ba|da|k|z)?sh\b' <<< "$(head -n 1 -- "$f")" && printf '%s\n' "$f"
         done
     } | sort -u
 )

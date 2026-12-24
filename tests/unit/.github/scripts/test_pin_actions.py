@@ -1,35 +1,26 @@
 """Tests for .github/scripts/pin-actions.py.
 
 Repository tooling rather than application code, so it lives outside
-tests/unit/ (which mirrors app/). It is inside the 100% coverage gate all the
+the app's tests. It is inside the 100% coverage gate all the
 same, because this tool rewrites workflow files in place.
 
 Everything here is offline: the GitHub API is replaced with canned responses.
 """
 
-import importlib.util
+import importlib
 import io
 import json
-import sys
 import urllib.error
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent.parent.parent
 SCRIPT = ROOT / ".github" / "scripts" / "pin-actions.py"
 
 
-def _load():
-    """Import the script by path — its filename is not a valid module name."""
-    spec = importlib.util.spec_from_file_location("pin_actions", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["pin_actions"] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-pin = _load()
+# By name, since an import statement can't spell it
+pin = importlib.import_module("pin-actions")
 
 SHA = "3d3c42e5aac5ba805825da76410c181273ba90b1"
 SHA2 = "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"

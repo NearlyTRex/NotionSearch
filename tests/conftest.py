@@ -11,16 +11,9 @@ against a throwaway index, never the real `notion` one.
 import contextlib
 import json
 import os
-import sys
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
-
-# Project root, so tests can import `app`; and this directory, so tests in the
-# unit/ and integration/ subdirectories can import these shared helpers.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from app import db, search
 
@@ -52,10 +45,11 @@ def _meili_up() -> bool:
 
 MEILI_UP = _meili_up()
 
-meili_required = pytest.mark.skipif(
-    not MEILI_UP,
-    reason="Meilisearch not running (set MEILI_URL / MEILI_MASTER_KEY to enable)",
-)
+
+def meili_required(test):
+    """Mark a test that talks to Meilisearch, which counts as a network even on this machine."""
+    reason = "Meilisearch not running (set MEILI_URL / MEILI_MASTER_KEY to enable)"
+    return pytest.mark.allow_network(pytest.mark.skipif(not MEILI_UP, reason=reason)(test))
 
 
 def pytest_configure(config):
@@ -123,7 +117,7 @@ SAMPLE_PAGES = [
 ]
 
 
-def seed_pages(database, pages=SAMPLE_PAGES) -> None:
+def seed_pages(database, pages=tuple(SAMPLE_PAGES)) -> None:
     """Insert sample rows straight into the pages table."""
     with database.tx() as conn:
         conn.execute("DELETE FROM pages")

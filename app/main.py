@@ -287,7 +287,7 @@ def health():
     return {"ok": True, "search": search.healthy()}
 
 
-# pragma: no cover on the else branch — this runs once at import, and the false
+# The else branch is left out of coverage: this runs once at import, and the false
 # case (a deployment with no web/ directory) can only be reached by re-importing
 # this module with a patched path, which would leak app state into other tests.
 if WEB_DIR.exists():  # pragma: no branch

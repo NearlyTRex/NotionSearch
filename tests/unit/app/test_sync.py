@@ -58,7 +58,7 @@ def stub_index(monkeypatch):
     monkeypatch.setattr(sync.search, "clear_index",
                         lambda: sent.__setitem__("cleared", sent["cleared"] + 1))
     monkeypatch.setattr(sync.search, "add_documents",
-                        lambda docs: sent["docs"].extend(docs))
+                        sent["docs"].extend)
     monkeypatch.setattr(sync.search, "delete_documents",
                         lambda ids: sent["deleted"].extend(ids) or [])
     monkeypatch.setattr(sync.search, "wait_for", lambda tasks, **kw: None)
@@ -393,7 +393,9 @@ async def test_run_sync_makes_pages_searchable(store, index, monkeypatch):
 def test_persist_without_a_run_is_a_no_op(store):
     """Called before a run row exists; must not blow up."""
     sync.STATE.run_id = None
-    sync._persist(phase="nowhere")  # must not raise
+    sync._persist(phase="nowhere")
+    with store.tx() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM sync_runs").fetchone()[0] == 0
 
 
 def test_non_string_parent_id_is_ignored(store):

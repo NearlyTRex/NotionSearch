@@ -29,6 +29,7 @@ dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
     "pytest-cov>=5.0",
+    "pytest-testrex[js,design,types]>=0.1.16",
     "ruff>=0.6",
     "pip-audit>=2.7",
 ]
@@ -48,9 +49,40 @@ dependencies = { file = ["requirements.in"] }
 # tests/ (config discovery walks upward). One config, every invocation.
 asyncio_mode = "auto"
 testpaths = ["tests"]
+# pytest skips folders starting with a dot unless told otherwise, and tests/unit/.github is one
+norecursedirs = ["__pycache__", "node_modules", "build", "dist"]
+# The app, the helpers in tests/conftest.py, and the scripts
+pythonpath = [".", "tests", "scripts", ".github/scripts"]
+# A parametrize list that comes back empty is a collection error, not a silent skip
+empty_parameter_set_mark = "fail_at_collect"
 markers = [
     'integration: runs the real stack (uvicorn + Meilisearch + stand-in Notion). Deselect with -m "not integration".',
 ]
+
+[tool.testrex]
+# The meta suite, tests/unit/meta: test layout, code quality and design rules, from pytest-testrex
+tests_dir = "tests"
+library_targets = ["app", "scripts/notion-doctor.py", ".github/scripts/pin-actions.py"]
+architecture_sources = ["app", "scripts", ".github/scripts"]
+design_sources = ["app", "scripts", ".github/scripts"]
+type_sources = ["app", "scripts", ".github/scripts"]
+# Run by hand or by CI, so they print and exit
+command_paths = ["scripts", ".github/scripts"]
+standards = [
+    "no-print", "no-exit", "mutable-defaults", "bare-except", "import-time-io",
+    "no-narration", "commented-out-code", "long-functions", "long-modules",
+    "silent-except", "blanket-suppression", "import-cycles",
+]
+
+[tool.testrex.baseline]
+# Findings the code had when each rule was adopted; lowered as they are fixed, never raised
+import-time-io = 7
+long-functions = 8
+complexity = 6
+parameters = 1
+dead-code = 3
+types = 2
+pylint-source = 14
 
 [tool.coverage.run]
 # Everything that runs: the app, the scripts users run, and the tooling CI runs.
@@ -64,12 +96,7 @@ branch = true
 fail_under = 100
 show_missing = true
 skip_covered = true
-exclude_lines = [
-    "pragma: no cover",
-    "if TYPE_CHECKING:",
-    'if __name__ == "__main__":',
-    "raise NotImplementedError",
-]
+exclude_also = ["if __name__ == .__main__.:"]
 
 [tool.ruff]
 line-length = 100

@@ -44,6 +44,8 @@ def meili_reachable() -> bool:
 
 pytestmark = [
     pytest.mark.integration,
+    # The stack listens on this machine, which counts as a network
+    pytest.mark.allow_network,
     pytest.mark.skipif(
         not meili_reachable(),
         reason=f"Meilisearch not reachable at {MEILI_URL}",
@@ -130,32 +132,38 @@ class FakeNotionHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlparse(self.path).path
         if not self._auth_ok():
-            return self._send({"message": "API token is invalid.",
-                               "code": "unauthorized"}, 401)
+            self._send({"message": "API token is invalid.",
+                        "code": "unauthorized"}, 401)
+            return
 
         if path == "/v1/users/me":
-            return self._send({"object": "user", "name": "Search Bot",
-                               "bot": {"workspace_name": "Luna's Workspace"}})
+            self._send({"object": "user", "name": "Search Bot",
+                        "bot": {"workspace_name": "Luna's Workspace"}})
+            return
 
         if path.startswith("/v1/blocks/"):
             block_id = path.split("/")[3]
-            return self._send({"results": BLOCKS.get(block_id, []), "has_more": False})
+            self._send({"results": BLOCKS.get(block_id, []), "has_more": False})
+            return
 
         self._send({"message": "not found"}, 404)
 
     def do_POST(self):
         if not self._auth_ok():
-            return self._send({"message": "API token is invalid.",
-                               "code": "unauthorized"}, 401)
+            self._send({"message": "API token is invalid.",
+                        "code": "unauthorized"}, 401)
+            return
 
         length = int(self.headers.get("Content-Length", 0))
         body = json.loads(self.rfile.read(length) or "{}")
 
         if urlparse(self.path).path == "/v1/search":
             if body.get("start_cursor") == "page2":
-                return self._send({"results": WORKSPACE_PAGE_2, "has_more": False})
-            return self._send({"results": WORKSPACE_PAGE_1,
-                               "has_more": True, "next_cursor": "page2"})
+                self._send({"results": WORKSPACE_PAGE_2, "has_more": False})
+                return
+            self._send({"results": WORKSPACE_PAGE_1,
+                        "has_more": True, "next_cursor": "page2"})
+            return
 
         self._send({"message": "not found"}, 404)
 
@@ -187,30 +195,29 @@ def app_server(fake_notion, tmp_path_factory):
         "PYTHONPATH": str(ROOT),
     }
 
-    proc = subprocess.Popen(
+    with subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app",
          "--host", "127.0.0.1", "--port", str(port)],
         cwd=ROOT, env=env,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-    )
-
-    base = f"http://127.0.0.1:{port}"
-    try:
-        wait_for(f"{base}/health")
-        yield base
-    finally:
-        proc.terminate()
+    ) as proc:
+        base = f"http://127.0.0.1:{port}"
         try:
-            proc.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-        # Drop the throwaway index so repeat runs start clean.
-        with contextlib.suppress(Exception):
-            httpx.delete(
-                f"{MEILI_URL}/indexes/{TEST_INDEX}",
-                headers={"Authorization": f"Bearer {MEILI_KEY}"} if MEILI_KEY else {},
-                timeout=10,
-            )
+            wait_for(f"{base}/health")
+            yield base
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+            # Drop the throwaway index so repeat runs start clean.
+            with contextlib.suppress(Exception):
+                httpx.delete(
+                    f"{MEILI_URL}/indexes/{TEST_INDEX}",
+                    headers={"Authorization": f"Bearer {MEILI_KEY}"} if MEILI_KEY else {},
+                    timeout=10,
+                )
 
 
 @pytest.fixture(scope="module")

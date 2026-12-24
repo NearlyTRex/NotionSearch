@@ -7,7 +7,7 @@ key, an unreachable Notion, a key that works but sees nothing.
 Everything here is offline: Notion is replaced with canned responses.
 """
 
-import importlib.util
+import importlib
 import io
 import json
 import sqlite3
@@ -17,20 +17,12 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent.parent
 SCRIPT = ROOT / "scripts" / "notion-doctor.py"
 
 
-def _load():
-    """Import the script by path: its filename is not a valid module name."""
-    spec = importlib.util.spec_from_file_location("notion_doctor", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["notion_doctor"] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-doctor = _load()
+# By name, since an import statement can't spell it
+doctor = importlib.import_module("notion-doctor")
 
 
 def page(title, parent="workspace", pid="p1"):

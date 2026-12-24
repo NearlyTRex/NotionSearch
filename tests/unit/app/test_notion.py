@@ -172,7 +172,7 @@ async def test_search_all_sorts_by_last_edited():
         return httpx.Response(200, json={"results": [], "has_more": False})
 
     c = client_with(handler)
-    [item async for item in c.search_all()]
+    assert [item async for item in c.search_all()] == []
     await c.close()
     assert seen["sort"]["timestamp"] == "last_edited_time"
     assert seen["sort"]["direction"] == "descending"
@@ -221,7 +221,7 @@ async def test_block_children_propagates_real_errors(monkeypatch):
     monkeypatch.setattr("app.notion.asyncio.sleep", _no_sleep)
     c = client_with(lambda r: httpx.Response(500, json={}))
     with pytest.raises(NotionError):
-        [b async for b in c.block_children("x")]
+        await anext(c.block_children("x"))
     await c.close()
 
 

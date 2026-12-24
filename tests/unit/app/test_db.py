@@ -3,6 +3,8 @@
 import sqlite3
 import threading
 
+import pytest
+
 
 def test_schema_creates_expected_tables(store):
     names = {
@@ -33,11 +35,10 @@ def test_setting_round_trip(store):
     assert store.get_setting("notion_token") == "ntn_secret"
 
 
-def test_setting_preserves_types(store):
-    for key, value in [("b", True), ("n", 42), ("l", ["a", "b"]),
-                       ("d", {"x": 1}), ("none", None)]:
-        store.set_setting(key, value)
-        assert store.get_setting(key) == value
+@pytest.mark.parametrize("value", [True, 42, ["a", "b"], {"x": 1}, None])
+def test_setting_preserves_types(store, value):
+    store.set_setting("key", value)
+    assert store.get_setting("key") == value
 
 
 def test_missing_setting_returns_default(store):
@@ -67,14 +68,16 @@ def test_corrupt_setting_value_returns_default(store):
     assert store.get_setting("bad", "safe") == "safe"
 
 
+def insert_then_fail(store):
+    with store.tx() as conn:
+        conn.execute("INSERT INTO config(key, value) VALUES('tmp', '1')")
+        raise RuntimeError("boom")
+
+
 def test_tx_rolls_back_on_error(store):
     store.set_setting("keep", "yes")
-    try:
-        with store.tx() as conn:
-            conn.execute("INSERT INTO config(key, value) VALUES('tmp', '1')")
-            raise RuntimeError("boom")
-    except RuntimeError:
-        pass
+    with pytest.raises(RuntimeError, match="boom"):
+        insert_then_fail(store)
     assert store.get_setting("tmp") is None
     assert store.get_setting("keep") == "yes"
 
@@ -82,20 +85,15 @@ def test_tx_rolls_back_on_error(store):
 def test_page_id_is_unique(store):
     with store.tx() as conn:
         conn.execute("INSERT INTO pages (id, object) VALUES ('dup', 'page')")
-    try:
-        with store.tx() as conn:
-            conn.execute("INSERT INTO pages (id, object) VALUES ('dup', 'page')")
-        raised = False
-    except sqlite3.IntegrityError:
-        raised = True
-    assert raised
+    with pytest.raises(sqlite3.IntegrityError), store.tx() as conn:
+        conn.execute("INSERT INTO pages (id, object) VALUES ('dup', 'page')")
 
 
 def test_each_thread_gets_its_own_connection(store):
-    seen = {}
+    seen = []
 
     def worker():
-        seen[threading.get_ident()] = store.get_conn()
+        seen.append(store.get_conn())
 
     main_conn = store.get_conn()
     threads = [threading.Thread(target=worker) for _ in range(3)]
@@ -105,7 +103,7 @@ def test_each_thread_gets_its_own_connection(store):
         t.join()
 
     assert len(seen) == 3
-    assert all(conn is not main_conn for conn in seen.values())
+    assert all(conn is not main_conn for conn in seen)
 
 
 def test_init_survives_a_filesystem_that_rejects_chmod(tmp_path, monkeypatch):
