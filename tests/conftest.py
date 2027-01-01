@@ -11,6 +11,7 @@ against a throwaway index, never the real `notion` one.
 import contextlib
 import json
 import os
+import threading
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -25,8 +26,9 @@ def store(tmp_path, monkeypatch):
     """A fresh SQLite database isolated to this test."""
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
-    # get_conn caches per thread; clear it so the new path takes effect.
-    monkeypatch.setattr(db._local, "conn", None, raising=False)
+    # get_conn caches a connection per thread, and the worker threads that run the
+    # endpoints can outlive a test, so every thread has to start afresh.
+    monkeypatch.setattr(db, "_local", threading.local())
     db.init_db()
     yield db
     conn = getattr(db._local, "conn", None)
