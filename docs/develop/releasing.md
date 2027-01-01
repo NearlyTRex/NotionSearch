@@ -39,6 +39,13 @@ steps for Windows and for Linux or macOS, with `{version}`, `{tag}` and `{reposi
 GitHub's generated notes follow, listing the pull requests merged since the last release. Edit
 the release afterwards to add anything specific to it.
 
+## Nightlies
+
+`nightly.yml` runs every night, and from **Actions → Nightly → Run workflow**. If `main` has changed
+since the last nightly, it runs the checks and publishes an installer as a prerelease tagged with
+its date, such as `nightly-20260102`, then deletes the nightly before it. Its notes come from
+[`.github/nightly-notes.md`](../../.github/nightly-notes.md).
+
 ## Rehearsing
 
 CI compiles and smoke-tests the installer on every pull request, at a placeholder version, so a
