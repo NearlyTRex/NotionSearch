@@ -26,14 +26,14 @@ concurrency:
 jobs:
   # zizmor over the workflows, gitleaks over the whole git history (with the
   # Notion token rules in .gitleaks.toml), and pip-audit over the hash-locked
-  # runtime dependencies.
+  # runtime and test dependencies.
   security:
     name: Security
     uses: NearlyTRex/Workflows/.github/workflows/security.yml@5ef8eaf74468d5aaef6d063220b7266b9af190cf # v0.2.44
     permissions:
       contents: read
     with:
-      pip-audit-files: requirements.txt
+      pip-audit-files: requirements-dev.txt requirements.txt
       # On top of the library's defaults (.env files, private keys): the app
       # keeps the Notion token in data/notionsearch.db, and a binary SQLite
       # file is not something a content scanner reliably flags. data/ itself

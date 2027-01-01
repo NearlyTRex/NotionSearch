@@ -96,5 +96,6 @@ The database file is `0600` and owned by you, because the Notion key is in it.
 | `web/` | Frontend — no build step, no framework |
 | `tests/unit/` | Per-module tests mirroring the repository |
 | `tests/integration/` | The real stack, over HTTP |
-| `pyproject.toml` | Project metadata, test config, dev extras |
+| `pyproject.toml` | Project metadata and test config |
+| `requirements.in`, `requirements-dev.in` | Runtime and test dependencies, each compiled to a hash-locked `.txt` |
 | `docker/` | `Dockerfile`, `docker-compose.yml`, `.env.example` |
