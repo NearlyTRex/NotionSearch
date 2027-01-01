@@ -12,7 +12,7 @@ Dependabot.
 
 | Job | What it checks |
 |---|---|
-| Security | `zizmor` over the workflows, `gitleaks` over full git history, `pip-audit` against the hash-locked `requirements.txt`, and a check that no credential-bearing file is tracked |
+| Security | `zizmor` over the workflows, `gitleaks` over full git history, `pip-audit` against the hash-locked `requirements.txt` and `requirements-dev.txt`, and a check that no credential-bearing file is tracked |
 | CodeQL | Static analysis of the Python, `web/app.js` and the workflows. Results are under Security → Code scanning |
 | Dependency Review | Pull requests only: fails one that adds a dependency with a known vulnerability |
 | Container Scan | `trivy` against the image the Dockerfile produces, and against the Dockerfile itself for misconfigurations |
@@ -29,7 +29,7 @@ python3 ../Workflows/actions/check-tracked-files/check_tracked_files.py \
     '*.db' '*.db-shm' '*.db-wal' '*.sqlite' '*.sqlite3' 'data/*' '!data/.gitkeep'
 
 # python dependency CVEs
-pip-audit --requirement requirements.txt --require-hashes --disable-pip --strict
+pip-audit --requirement requirements-dev.txt --require-hashes --disable-pip --strict
 
 # container image CVEs
 docker build -f docker/Dockerfile -t notionsearch-api:scan .

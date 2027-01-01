@@ -22,17 +22,8 @@ classifiers = [
 # requirements.txt is compiled from it with hashes, and is what the container
 # installs, so every package it ships is verified against a known digest:
 #   pip-compile --generate-hashes --allow-unsafe --strip-extras -o requirements.txt requirements.in
+# The test and lint tools are in requirements-dev.in, compiled the same way.
 dynamic = ["dependencies"]
-
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0",
-    "pytest-asyncio>=0.24",
-    "pytest-cov>=5.0",
-    "pytest-testrex[js,design,types]>=0.1.16",
-    "ruff>=0.6",
-    "pip-audit>=2.7",
-]
 
 [project.urls]
 Documentation = "https://github.com/NearlyTRex/NotionSearch/blob/main/docs/README.md"

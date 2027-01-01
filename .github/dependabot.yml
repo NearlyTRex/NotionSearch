@@ -20,9 +20,9 @@ updates:
     commit-message:
       prefix: "ci"
 
-  # Python runtime dependencies. Only the hash-locked requirements.txt moves;
-  # the pins in requirements.in stay as written, so bumping one past its pin is
-  # a deliberate edit.
+  # Python dependencies. Only the hash-locked requirements.txt and
+  # requirements-dev.txt move; the pins in requirements.in stay as written, so
+  # bumping one past its pin is a deliberate edit.
   - package-ecosystem: pip
     directories: ["/"]
     versioning-strategy: lockfile-only

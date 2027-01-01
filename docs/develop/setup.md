@@ -6,27 +6,34 @@ Running outside Docker gives you auto-reload.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
+.venv/bin/pip install --require-hashes --no-deps -r requirements-dev.txt
+.venv/bin/pip install --no-deps --no-build-isolation -e .
 ```
 
-That installs the runtime dependencies plus the test and lint tools in one go.
+That installs the runtime dependencies plus the test and lint tools, at the exact
+versions CI uses.
 Python 3.12 or newer.
 
 Runtime dependencies are pinned in `requirements.in`, which `pyproject.toml` reads
-as its single source of truth — so there is only ever one list to edit. The `[dev]`
-extra (pytest, pytest-asyncio, pytest-cov, ruff) lives in `pyproject.toml`.
+as its single source of truth — so there is only ever one list to edit. The test
+and lint tools (pytest, pytest-asyncio, pytest-cov, pytest-testrex, ruff, pip-audit)
+are in `requirements-dev.in`, which includes `requirements.in`.
 
 `requirements.txt` is compiled from it with a hash for every package, including
 the transitive ones, and is what the container installs with `--require-hashes`.
-After editing `requirements.in`, regenerate it for the container's Python:
+`requirements-dev.txt` is the same for `requirements-dev.in`, and is what CI installs.
+After editing either list, regenerate both for the container's Python:
 
 ```bash
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w python:3.15-alpine \
-  sh -c 'pip install -q --user pip-tools && ~/.local/bin/pip-compile --generate-hashes \
-         --allow-unsafe --strip-extras -o requirements.txt requirements.in'
+  sh -c 'pip install -q --user pip-tools
+         for name in requirements requirements-dev; do
+           ~/.local/bin/pip-compile --generate-hashes --allow-unsafe --strip-extras \
+             -o $name.txt $name.in
+         done'
 ```
 
-Dependabot keeps `requirements.txt` current on its own; it only touches the lock,
+Dependabot keeps both lock files current on its own; it only touches the locks,
 so moving a pin in `requirements.in` stays a deliberate edit.
 
 ## Meilisearch

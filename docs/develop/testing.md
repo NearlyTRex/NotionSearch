@@ -1,7 +1,8 @@
 # Testing
 
 ```bash
-.venv/bin/pip install -e ".[dev]"
+.venv/bin/pip install --require-hashes --no-deps -r requirements-dev.txt
+.venv/bin/pip install --no-deps --no-build-isolation -e .
 .venv/bin/python -m pytest -q
 ```
 
@@ -133,7 +134,7 @@ threshold being quietly lowered. There is currently one, in `app/main.py`.
 node --check web/app.js
 ```
 
-`ruff` comes with the `[dev]` extra and covers pyflakes, pycodestyle, import
+`ruff` is in `requirements-dev.in` and covers pyflakes, pycodestyle, import
 sorting, bugbear and more; it is configured under `[tool.ruff]` in
 `pyproject.toml`.
 
