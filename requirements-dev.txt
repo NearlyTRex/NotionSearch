@@ -915,9 +915,9 @@ pytest-cov==7.1.0 \
     --hash=sha256:30674f2b5f6351aa09702a9c8c364f6a01c27aae0c1366ae8016160d1efc56b2 \
     --hash=sha256:a0461110b7865f9a271aa1b51e516c9a95de9d696734a2f71e3e78f46e1d4678
     # via -r requirements-dev.in
-pytest-testrex==0.1.20 \
-    --hash=sha256:39a5bdb36a73d48d22485895728ae034327be97f09d8164aeb15529b0a896e99 \
-    --hash=sha256:570fdc46e8a809e39b0e2dd104804d31dd51cf5ff3b8e621c8b255fcfd846780
+pytest-testrex==0.1.21 \
+    --hash=sha256:35352131fc9caa94a9c1cf8063963c3b355965bf7a7c95678533868e7cd9d61c \
+    --hash=sha256:e4c2c96b9abf00adbf89284d78a139d4d8533d4adc3c23a498acc4c957e365fc
     # via -r requirements-dev.in
 python-dotenv==1.2.4 \
     --hash=sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc \
